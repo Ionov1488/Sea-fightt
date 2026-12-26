@@ -37,7 +37,8 @@ public class HumanVsBotRunner {
 
     public void play(GameState state, BotStrategy botStrategy, long botSeed, InputStream in, PrintStream out) {
         Scanner scanner = new Scanner(in);
-        SeededRng botRng = new SeededRng(botSeed);
+        SeededRng botRng = SeededRng.decisions(botSeed, (int) state.getHistory().stream()
+                .filter(a -> a.actor() == PlayerId.PLAYER_TWO).count());
 
         out.println("=== Режим: Человек (PLAYER_ONE) против бота (PLAYER_TWO) ===");
         printUnitsSummary(state.boardOf(PlayerId.PLAYER_ONE), out);

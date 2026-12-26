@@ -38,7 +38,7 @@ public class MatchRunner {
         Objects.requireNonNull(p1Strategy, "p1Strategy must not be null");
         Objects.requireNonNull(p2Strategy, "p2Strategy must not be null");
 
-        SeededRng rng = new SeededRng(state.getSeed());
+        SeededRng rng = SeededRng.decisions(state.getSeed(), state.getHistory().size());
         List<GameEvent> allEvents = new ArrayList<>();
 
         while (state.getStatus() == GameStatus.IN_PROGRESS) {

@@ -177,10 +177,6 @@ public class ConsoleMain {
     }
 
     private static GameState createMatchState(long seed, int boardSize, int maxTurns) {
-        GameState state = new GameState(seed, boardSize, maxTurns, PlayerId.PLAYER_ONE);
-        SeededRng fleetRng = new SeededRng(seed ^ 0x9E3779B97F4A7C15L);
-        FleetFactory.populateRandomFleet(state.boardOf(PlayerId.PLAYER_ONE), fleetRng.split(), 2, 1, 2);
-        FleetFactory.populateRandomFleet(state.boardOf(PlayerId.PLAYER_TWO), fleetRng.split(), 2, 1, 2);
-        return state;
+        return FleetFactory.standard(seed, boardSize, maxTurns);
     }
 }
