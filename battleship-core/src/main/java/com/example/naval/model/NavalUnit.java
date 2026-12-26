@@ -36,30 +36,37 @@ public final class NavalUnit {
         this.cells = Collections.unmodifiableSet(new LinkedHashSet<>(cells));
     }
 
+    /** Returns the unit identifier on this board. */
     public String getId() {
         return id;
     }
 
+    /** Returns the player controlling this object. */
     public PlayerId getOwner() {
         return owner;
     }
 
+    /** Returns the vessel or mine type. */
     public UnitType getType() {
         return type;
     }
 
+    /** Returns the occupied coordinates. */
     public Set<Coord> getCells() {
         return cells;
     }
 
+    /** Returns the damaged coordinates. */
     public Set<Coord> getHitCells() {
         return Collections.unmodifiableSet(hitCells);
     }
 
+    /** Reports whether a submarine is underwater. */
     public boolean isSubmerged() {
         return submerged;
     }
 
+    /** Reports whether a mine was swept. */
     public boolean isNeutralized() {
         return neutralized;
     }

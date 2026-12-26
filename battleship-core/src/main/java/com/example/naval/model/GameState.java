@@ -43,56 +43,69 @@ public final class GameState {
         this.status = GameStatus.IN_PROGRESS;
     }
 
+    /** Returns the original match seed. */
     public long getSeed() {
         return seed;
     }
 
+    /** Returns the turn limit for a draw. */
     public int getMaxTurns() {
         return maxTurns;
     }
 
+    /** Returns the specified player’s board. */
     public Board boardOf(PlayerId player) {
         return boards.get(Objects.requireNonNull(player, "player must not be null"));
     }
 
+    /** Returns the player whose turn it is. */
     public PlayerId getActivePlayer() {
         return activePlayer;
     }
 
+    /** Changes the player to act. */
     public void setActivePlayer(PlayerId activePlayer) {
         this.activePlayer = Objects.requireNonNull(activePlayer);
     }
 
+    /** Returns the one-based current or final turn. */
     public int getTurnNumber() {
         return turnNumber;
     }
 
+    /** Advances the turn counter after a nonterminal move. */
     public void incrementTurnNumber() {
         this.turnNumber++;
     }
 
+    /** Returns the current match status. */
     public GameStatus getStatus() {
         return status;
     }
 
+    /** Ends the match with a named winner. */
     public void finishWithWinner(PlayerId winner) {
         this.status = GameStatus.FINISHED;
         this.winner = Objects.requireNonNull(winner);
     }
 
+    /** Ends the match without a winner. */
     public void finishAsDraw() {
         this.status = GameStatus.DRAW;
         this.winner = null;
     }
 
+    /** Returns the winner if the match ended in victory. */
     public Optional<PlayerId> getWinner() {
         return Optional.ofNullable(winner);
     }
 
+    /** Appends an accepted command to the replay history. */
     public void recordAction(TurnAction action) {
         history.add(Objects.requireNonNull(action));
     }
 
+    /** Returns accepted commands in chronological order. */
     public List<TurnAction> getHistory() {
         return Collections.unmodifiableList(history);
     }

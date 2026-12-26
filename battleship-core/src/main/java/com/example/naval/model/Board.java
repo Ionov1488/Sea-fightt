@@ -35,14 +35,17 @@ public final class Board {
         this.size = size;
     }
 
+    /** Returns the player controlling this object. */
     public PlayerId getOwner() {
         return owner;
     }
 
+    /** Returns the side length in cells. */
     public int getSize() {
         return size;
     }
 
+    /** Checks whether a coordinate lies inside this board. */
     public boolean isWithinBounds(Coord coord) {
         return coord != null && coord.row() >= 0 && coord.row() < size
                 && coord.col() >= 0 && coord.col() < size;
@@ -76,34 +79,42 @@ public final class Board {
         }
     }
 
+    /** Finds the unit occupying a coordinate, including destroyed units. */
     public Optional<NavalUnit> unitAt(Coord coord) {
         return Optional.ofNullable(unitAtCell.get(coord));
     }
 
+    /** Returns a read-only list in placement order. */
     public List<NavalUnit> getUnits() {
         return Collections.unmodifiableList(new ArrayList<>(unitsById.values()));
     }
 
+    /** Records a shot even when a submarine evades it. */
     public void markProbed(Coord coord) {
         probedCoords.add(coord);
     }
 
+    /** Checks whether the cell has already been targeted. */
     public boolean isProbed(Coord coord) {
         return probedCoords.contains(coord);
     }
 
+    /** Returns the read-only set of targeted cells. */
     public Set<Coord> getProbedCoords() {
         return Collections.unmodifiableSet(probedCoords);
     }
 
+    /** Records a cell covered by a sweep. */
     public void markSwept(Coord coord) {
         sweptCoords.add(coord);
     }
 
+    /** Checks whether the cell has been swept. */
     public boolean isSwept(Coord coord) {
         return sweptCoords.contains(coord);
     }
 
+    /** Returns a read-only view of swept cells. */
     public Set<Coord> getSweptCoords() {
         return Collections.unmodifiableSet(sweptCoords);
     }
