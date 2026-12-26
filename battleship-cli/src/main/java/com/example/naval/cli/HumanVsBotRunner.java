@@ -36,8 +36,12 @@ public class HumanVsBotRunner {
     }
 
     public void play(GameState state, BotStrategy botStrategy, long botSeed, InputStream in, PrintStream out) {
-        Scanner scanner = new Scanner(in);
-        SeededRng botRng = new SeededRng(botSeed);
+        play(state, botStrategy, botSeed, new Scanner(in), out);
+    }
+
+    void play(GameState state, BotStrategy botStrategy, long botSeed, Scanner scanner, PrintStream out) {
+        SeededRng botRng = SeededRng.decisions(botSeed, (int) state.getHistory().stream()
+                .filter(a -> a.actor() == PlayerId.PLAYER_TWO).count());
 
         out.println("=== Режим: Человек (PLAYER_ONE) против бота (PLAYER_TWO) ===");
         printUnitsSummary(state.boardOf(PlayerId.PLAYER_ONE), out);
@@ -48,6 +52,8 @@ public class HumanVsBotRunner {
                 boolean turnApplied = false;
                 while (!turnApplied && scanner.hasNextLine()) {
                     String line = scanner.nextLine().trim();
+                    if (line.equals("quit")) return;
+                    if (Session.fileCommand(line, state, com.example.naval.io.GameFiles.Mode.HUMAN_BOT, out)) continue;
                     if (line.isEmpty()) {
                         continue;
                     }
@@ -77,7 +83,7 @@ public class HumanVsBotRunner {
     }
 
     private TurnAction parseAction(String line, PlayerId actor) {
-        String[] parts = line.split("\s+");
+        String[] parts = line.split("\\s+");
         String cmd = parts[0].toLowerCase(Locale.ROOT);
         return switch (cmd) {
             case "fire", "f" -> {
@@ -98,6 +104,8 @@ public class HumanVsBotRunner {
                 if (parts.length < 3) {
                     throw new IllegalArgumentException("Формат: dive <UNIT_ID> <true|false>");
                 }
+                if (!parts[2].equalsIgnoreCase("true") && !parts[2].equalsIgnoreCase("false"))
+                    throw new IllegalArgumentException("Нужно true или false");
                 boolean submerge = Boolean.parseBoolean(parts[2]);
                 yield TurnAction.dive(actor, parts[1], submerge);
             }

@@ -14,6 +14,16 @@ import java.util.Set;
  */
 public final class FleetFactory {
 
+    /** Builds the standard starting position from one seed and two fleet substreams. */
+    public static com.example.naval.model.GameState standard(long seed, int size, int limit) {
+        var state = new com.example.naval.model.GameState(seed, size, limit, PlayerId.PLAYER_ONE);
+        var root = new SeededRng(seed);
+        for (PlayerId player : PlayerId.values()) {
+            populateRandomFleet(state.boardOf(player), root.split(), 2, 1, 2);
+        }
+        return state;
+    }
+
     private FleetFactory() {
     }
 

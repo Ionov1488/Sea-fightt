@@ -12,6 +12,15 @@ public final class SeededRng {
     private final long initialSeed;
     private final SplittableRandom random;
 
+    /** Recreates the decision stream after two fleets and the completed decisions. */
+    public static SeededRng decisions(long seed, int completed) {
+        SeededRng root = new SeededRng(seed);
+        root.split();
+        root.split();
+        for (int i = 0; i < completed; i++) root.split();
+        return root;
+    }
+
     public SeededRng(long seed) {
         this.initialSeed = seed;
         this.random = new SplittableRandom(seed);

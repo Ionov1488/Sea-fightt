@@ -9,7 +9,7 @@
     <version>0.2.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>Naval Battleship (Stage 2 Mechanics)</name>
+    <name>Naval Battleship (Stage 3)</name>
 
     <modules>
         <module>battleship-core</module>

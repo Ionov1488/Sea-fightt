@@ -36,20 +36,24 @@ public final class Grid<T> {
         }
     }
 
+    /** Returns the side length in cells. */
     public int getSize() {
         return size;
     }
 
+    /** Checks the cell against both grid dimensions. */
     public boolean contains(Coord coord) {
         return coord != null && coord.row() >= 0 && coord.row() < size
                 && coord.col() >= 0 && coord.col() < size;
     }
 
+    /** Returns the value at a valid cell. */
     public T get(Coord coord) {
         requireInBounds(coord);
         return rows.get(coord.row()).get(coord.col());
     }
 
+    /** Replaces the value at a valid cell. */
     public void set(Coord coord, T value) {
         requireInBounds(coord);
         Objects.requireNonNull(value, "value must not be null");

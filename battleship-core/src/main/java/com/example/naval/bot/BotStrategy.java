@@ -20,4 +20,17 @@ public interface BotStrategy {
      * @return chosen turn action
      */
     TurnAction chooseAction(GameState state, PlayerId self, SeededRng rng);
+
+    /** Uses a surviving unit when all enemy cells have been targeted during dives. */
+    static TurnAction afterLastShot(GameState state, PlayerId self) {
+        for (var unit : state.boardOf(self).getUnits()) {
+            if (unit.isDestroyed()) continue;
+            switch (unit.getType()) {
+                case SUBMARINE -> { return TurnAction.dive(self, unit.getId(), !unit.isSubmerged()); }
+                case MINESWEEPER -> { return TurnAction.sweep(self, new com.example.naval.model.Coord(0, 0), unit.getId()); }
+                default -> { }
+            }
+        }
+        throw new IllegalStateException("No active vessel");
+    }
 }

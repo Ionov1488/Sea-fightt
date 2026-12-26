@@ -59,6 +59,7 @@ public record Coord(int row, int col) implements Comparable<Coord> {
         return Math.abs(this.row - other.row) + Math.abs(this.col - other.col);
     }
 
+    /** Orders coordinates by row, then column. */
     @Override
     public int compareTo(Coord o) {
         int cmp = Integer.compare(this.row, o.row);

@@ -46,9 +46,18 @@ public class ConsoleMain {
         out.println("  1 — Человек против Бота (PLAYER_ONE vs TacticalBot)");
         out.println("  2 — Человек против Человека (локально за одной консолью)");
         out.println("  3 — Бот против Бота (демонстрация партии с журналом)");
-        out.print("Ваш выбор [1-3]: ");
+        out.println("  4 — Загрузить сохранение");
+        out.println("  5 — Повторить журнал");
+        out.println("  6 — Турнир ботов");
+        out.println("  7 — Пошаговая партия ботов");
+        out.println("В игре: save файл.json, log журнал.json, quit");
+        out.print("Ваш выбор [1-7]: ");
 
         String choice = scanner.hasNextLine() ? scanner.nextLine().trim() : "3";
+        if (choice.equals("4") || choice.equals("5")) {
+            Session.open(choice, scanner, out);
+            return;
+        }
         long seed = askSeed(scanner, out, 42L);
         int boardSize = 6;
         int maxTurns = 120;
@@ -56,12 +65,14 @@ public class ConsoleMain {
         switch (choice) {
             case "1" -> {
                 GameState state = createMatchState(seed, boardSize, maxTurns);
-                new HumanVsBotRunner().play(state, new TacticalBot(), seed, in, out);
+                new HumanVsBotRunner().play(state, new TacticalBot(), seed, scanner, out);
             }
             case "2" -> {
                 GameState state = createMatchState(seed, boardSize, maxTurns);
                 playHumanVsHuman(state, scanner, out);
             }
+            case "6" -> Session.tournament(seed, scanner, out);
+            case "7" -> Session.bots(createMatchState(seed, boardSize, maxTurns), scanner, out);
             case "3" -> runBotVsBotDemo(seed, boardSize, maxTurns, out);
             default -> {
                 out.println("Неизвестный пункт, запускаю режим 3 (Бот против Бота).");
@@ -91,7 +102,7 @@ public class ConsoleMain {
         }
     }
 
-    private static void playHumanVsHuman(GameState state, Scanner scanner, PrintStream out) {
+    static void playHumanVsHuman(GameState state, Scanner scanner, PrintStream out) {
         TurnEngine engine = new TurnEngine();
         EventFormatter formatter = new EventFormatter();
 
@@ -107,6 +118,8 @@ public class ConsoleMain {
             while (!applied && scanner.hasNextLine()) {
                 out.print(current + " > ");
                 String line = scanner.nextLine().trim();
+                if (line.equals("quit")) return;
+                if (Session.fileCommand(line, state, com.example.naval.io.GameFiles.Mode.HOTSEAT, out)) continue;
                 if (line.isEmpty()) {
                     continue;
                 }
@@ -148,6 +161,8 @@ public class ConsoleMain {
                 if (parts.length < 3) {
                     throw new IllegalArgumentException("Формат: dive <SUB-ID> <true|false>");
                 }
+                if (!parts[2].equalsIgnoreCase("true") && !parts[2].equalsIgnoreCase("false"))
+                    throw new IllegalArgumentException("Нужно true или false");
                 yield TurnAction.dive(actor, parts[1], Boolean.parseBoolean(parts[2]));
             }
             default -> throw new IllegalArgumentException("Неизвестная команда: " + parts[0]);
@@ -177,10 +192,6 @@ public class ConsoleMain {
     }
 
     private static GameState createMatchState(long seed, int boardSize, int maxTurns) {
-        GameState state = new GameState(seed, boardSize, maxTurns, PlayerId.PLAYER_ONE);
-        SeededRng fleetRng = new SeededRng(seed ^ 0x9E3779B97F4A7C15L);
-        FleetFactory.populateRandomFleet(state.boardOf(PlayerId.PLAYER_ONE), fleetRng.split(), 2, 1, 2);
-        FleetFactory.populateRandomFleet(state.boardOf(PlayerId.PLAYER_TWO), fleetRng.split(), 2, 1, 2);
-        return state;
+        return FleetFactory.standard(seed, boardSize, maxTurns);
     }
 }
