@@ -27,7 +27,7 @@ public class RandomStrikeBot implements BotStrategy {
             }
         }
         if (candidates.isEmpty()) {
-            return TurnAction.fire(self, new Coord(0, 0));
+            return BotStrategy.afterLastShot(state, self);
         }
         Coord chosen = candidates.get(rng.nextInt(candidates.size()));
         return TurnAction.fire(self, chosen);

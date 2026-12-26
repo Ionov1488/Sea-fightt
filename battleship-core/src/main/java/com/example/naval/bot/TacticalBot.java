@@ -52,7 +52,7 @@ public class TacticalBot implements BotStrategy {
             }
         }
         if (unprobed.isEmpty()) {
-            return TurnAction.fire(self, new Coord(0, 0));
+            return BotStrategy.afterLastShot(state, self);
         }
 
         // Prefer checkerboard parity cells when available
